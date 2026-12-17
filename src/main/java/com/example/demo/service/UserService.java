@@ -11,18 +11,9 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
-
-    public User createUser(User user) {
-        String hashedPassword = passwordEncoder.encode(user.getPassword());
-
-        user.setPassword(hashedPassword);
-        return userRepository.save(user);
     }
 
     public List<User> getAllUsers() {

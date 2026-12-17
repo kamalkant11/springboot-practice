@@ -1,7 +1,7 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.CreateTodoRequest;
-import com.example.demo.dto.UpdateTodoRequest;
+import com.example.demo.dto.todo.CreateTodoRequest;
+import com.example.demo.dto.todo.UpdateTodoRequest;
 import com.example.demo.entity.Todo;
 import com.example.demo.repository.TodoRepository;
 import org.springframework.stereotype.Service;

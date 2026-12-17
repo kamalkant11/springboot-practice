@@ -1,4 +1,4 @@
-package com.example.demo.dto;
+package com.example.demo.dto.todo;
 
 import com.example.demo.entity.Priority;
 

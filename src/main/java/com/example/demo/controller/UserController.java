@@ -1,8 +1,6 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.RegisterRequest;
 import com.example.demo.dto.UserResponse;
-import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,23 +13,6 @@ public class UserController {
 
     public UserController(UserService userService) {
         this.userService = userService;
-    }
-
-    @PostMapping
-    public UserResponse createUser(@RequestBody RegisterRequest request) {
-        User user = new User();
-
-        user.setUsername(request.username());
-        user.setEmail(request.email());
-        user.setPassword(request.password());
-
-        User savedUser = userService.createUser(user);
-
-        return new UserResponse(
-                savedUser.getId(),
-                savedUser.getUsername(),
-                savedUser.getEmail()
-        );
     }
 
     @GetMapping

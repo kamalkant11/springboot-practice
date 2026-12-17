@@ -25,12 +25,12 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    public String generateToken(String username) {
+    public String generateToken(String sub) {
 
         long currentTime = System.currentTimeMillis();
 
         return Jwts.builder()
-                .subject(username)
+                .subject(sub)
                 .issuedAt(new Date(currentTime))
                 .expiration(new Date(currentTime + expirationMs))
                 .signWith(secretKey)
