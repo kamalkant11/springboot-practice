@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.dto.todo.CreateTodoRequest;
 import com.example.demo.dto.todo.TodoResponse;
+import com.example.demo.dto.todo.UpdateTodoRequest;
 import com.example.demo.entity.Todo;
 import com.example.demo.entity.User;
 import com.example.demo.exception.AuthenticatedUserNotFoundException;
@@ -119,5 +120,25 @@ public class TodoService {
         todo.setCompleted(!todo.isCompleted());
 
         return mapToResponse(todoRepository.save(todo));
+    }
+
+    @Transactional
+    public TodoResponse updateTodo(Long id, UpdateTodoRequest request) {
+        Todo todo = todoRepository.findByIdAndUserId(id, getAuthenticatedUser().getId())
+                .orElseThrow(() -> new TodoNotFoundException("Todo not found"));
+
+        todo.setTitle(request.title());
+        todo.setDescription(request.description());
+        todo.setDueDate(request.dueDate());
+        todo.setPriority(request.priority());
+        todo.setTags(
+                request.tags() != null
+                        ? request.tags()
+                        : new ArrayList<>()
+        );
+
+        Todo updatedTodo = todoRepository.save(todo);
+
+        return mapToResponse(updatedTodo);
     }
 }

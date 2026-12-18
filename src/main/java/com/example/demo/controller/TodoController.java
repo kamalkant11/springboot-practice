@@ -3,6 +3,7 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.todo.CreateTodoRequest;
 import com.example.demo.dto.todo.TodoResponse;
+import com.example.demo.dto.todo.UpdateTodoRequest;
 import com.example.demo.service.TodoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -43,6 +44,14 @@ public class TodoController {
     @PatchMapping("/{id}")
     public TodoResponse toggleTodo(@PathVariable Long id) {
         return todoService.toggleTodo(id);
+    }
+
+    @PutMapping("/{id}")
+    public TodoResponse updateTodo(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateTodoRequest request
+    ) {
+        return todoService.updateTodo(id, request);
     }
 
 }
