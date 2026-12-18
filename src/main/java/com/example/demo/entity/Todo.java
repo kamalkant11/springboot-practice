@@ -1,5 +1,6 @@
 package com.example.demo.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ public class Todo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
+    @Column(nullable = false)
     private String title;
 
     @Column(columnDefinition = "TEXT")
@@ -23,6 +25,7 @@ public class Todo {
 
     private LocalDate dueDate;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Priority priority;
 
@@ -33,6 +36,11 @@ public class Todo {
     )
     @Column(name = "tag")
     private List<String> tags = new ArrayList<>();
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     public long getId() {
         return id;
@@ -88,5 +96,13 @@ public class Todo {
 
     public void setTags(List<String> tags) {
         this.tags = tags;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

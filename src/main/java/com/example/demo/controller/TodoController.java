@@ -1,9 +1,10 @@
+
 package com.example.demo.controller;
 
 import com.example.demo.dto.todo.CreateTodoRequest;
-import com.example.demo.dto.todo.UpdateTodoRequest;
-import com.example.demo.entity.Todo;
+import com.example.demo.dto.todo.TodoResponse;
 import com.example.demo.service.TodoService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,20 +20,18 @@ public class TodoController {
     }
 
     @PostMapping
-    public Todo createTodo(@RequestBody CreateTodoRequest request) {
+    public TodoResponse createTodo(@Valid @RequestBody CreateTodoRequest request) {
         return todoService.createTodo(request);
     }
 
     @GetMapping
-    public List<Todo> getAllTodos() {
+    public List<TodoResponse> getAllTodos() {
         return todoService.getAllTodos();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Todo> getTodoById(@PathVariable Long id) {
-        return todoService.getTodoById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public TodoResponse getTodoById(@PathVariable Long id) {
+        return todoService.getTodoById(id);
     }
 
     @DeleteMapping("/{id}")
@@ -42,13 +41,8 @@ public class TodoController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Todo> updateTodo(
-            @PathVariable Long id,
-            @RequestBody UpdateTodoRequest request
-    ) {
-        return todoService.updateTodo(id, request)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public TodoResponse toggleTodo(@PathVariable Long id) {
+        return todoService.toggleTodo(id);
     }
 
 }
