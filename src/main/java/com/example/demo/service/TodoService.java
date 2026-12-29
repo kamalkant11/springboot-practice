@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.dao.TodoDao;
 import com.example.demo.dto.todo.CreateTodoRequest;
 import com.example.demo.dto.todo.TodoResponse;
 import com.example.demo.dto.todo.UpdateTodoRequest;
@@ -7,7 +8,7 @@ import com.example.demo.entity.Todo;
 import com.example.demo.entity.User;
 import com.example.demo.exception.AuthenticatedUserNotFoundException;
 import com.example.demo.exception.TodoNotFoundException;
-import com.example.demo.repository.TodoRepository;
+import com.example.demo.mapper.TodoMapper;
 import com.example.demo.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -16,18 +17,18 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class TodoService {
-    private final TodoRepository todoRepository;
+    private final TodoDao todoDao;
     private final UserRepository userRepository;
+    private final TodoMapper todoMapper;
 
-    public TodoService(TodoRepository todoRepository, UserRepository userRepository) {
-        this.todoRepository = todoRepository;
+    public TodoService(TodoDao todoDao, UserRepository userRepository, TodoMapper todoMapper) {
+        this.todoDao = todoDao;
         this.userRepository = userRepository;
+        this.todoMapper = todoMapper;
     }
 
     public User getAuthenticatedUser() {
@@ -49,96 +50,80 @@ public class TodoService {
                 );
     }
 
-    private TodoResponse mapToResponse(Todo todo) {
-        return new TodoResponse(
-                todo.getId(),
-                todo.getTitle(),
-                todo.getDescription(),
-                todo.isCompleted(),
-                todo.getDueDate(),
-                todo.getPriority(),
-                todo.getTags()
-        );
-    }
-
     @Transactional
     public TodoResponse createTodo(CreateTodoRequest request) {
-        Todo todo = new Todo();
-
-        todo.setTitle(request.title());
-        todo.setDescription(request.description());
-        todo.setDueDate(request.dueDate());
-        todo.setPriority(request.priority());
-
-        todo.setTags(
-                request.tags() == null
-                        ? new ArrayList<>()
-                        : new ArrayList<>(request.tags())
-        );
+        Todo todo = todoMapper.toEntity(request);
 
         todo.setCompleted(false);
         todo.setUser(getAuthenticatedUser());
 
-        Todo savedTodo = todoRepository.save(todo);
+        Todo savedTodo = todoDao.save(todo);
 
-        return mapToResponse(savedTodo);
+        return todoMapper.toResponse(savedTodo);
     }
 
     public List<TodoResponse> getAllTodos() {
-        return todoRepository.findAllByUserId(getAuthenticatedUser().getId())
+
+        return todoDao.findAllByUserId(getAuthenticatedUser().getId())
                 .stream()
-                .map(this::mapToResponse)
+                .map(todoMapper::toResponse)
                 .toList();
     }
 
     public TodoResponse getTodoById(Long id) {
-        Todo todo = todoRepository.findByIdAndUserId(
-                id, getAuthenticatedUser().getId()
-        ).orElseThrow(() -> new TodoNotFoundException("Todo not found."));
 
-        return mapToResponse(todo);
-    }
-
-    @Transactional
-    public void deleteTodo(Long id) {
-        Todo todo = todoRepository.findByIdAndUserId(
+        Todo todo = todoDao.findByIdAndUserId(
                 id,
                 getAuthenticatedUser().getId()
         ).orElseThrow(() ->
                 new TodoNotFoundException("Todo not found.")
         );
 
-        todoRepository.delete(todo);
+        return todoMapper.toResponse(todo);
+    }
+
+    @Transactional
+    public void deleteTodo(Long id) {
+
+        Todo todo = todoDao.findByIdAndUserId(
+                id,
+                getAuthenticatedUser().getId()
+        ).orElseThrow(() ->
+                new TodoNotFoundException("Todo not found.")
+        );
+
+        todoDao.delete(todo);
     }
 
     @Transactional
     public TodoResponse toggleTodo(Long id) {
-        Todo todo = todoRepository.findByIdAndUserId(
-                id, getAuthenticatedUser().getId()
-        ).orElseThrow(() -> new TodoNotFoundException("Todo not found."));
+
+        Todo todo = todoDao.findByIdAndUserId(
+                id,
+                getAuthenticatedUser().getId()
+        ).orElseThrow(() ->
+                new TodoNotFoundException("Todo not found.")
+        );
 
         todo.setCompleted(!todo.isCompleted());
 
-        return mapToResponse(todoRepository.save(todo));
+        return todoMapper.toResponse(todoDao.save(todo));
     }
 
     @Transactional
     public TodoResponse updateTodo(Long id, UpdateTodoRequest request) {
-        Todo todo = todoRepository.findByIdAndUserId(id, getAuthenticatedUser().getId())
-                .orElseThrow(() -> new TodoNotFoundException("Todo not found"));
 
-        todo.setTitle(request.title());
-        todo.setDescription(request.description());
-        todo.setDueDate(request.dueDate());
-        todo.setPriority(request.priority());
-        todo.setTags(
-                request.tags() != null
-                        ? request.tags()
-                        : new ArrayList<>()
+        Todo todo = todoDao.findByIdAndUserId(
+                id,
+                getAuthenticatedUser().getId()
+        ).orElseThrow(() ->
+                new TodoNotFoundException("Todo not found.")
         );
 
-        Todo updatedTodo = todoRepository.save(todo);
+        todoMapper.updateEntity(request, todo);
 
-        return mapToResponse(updatedTodo);
+        Todo updatedTodo = todoDao.save(todo);
+
+        return todoMapper.toResponse(updatedTodo);
     }
 }
