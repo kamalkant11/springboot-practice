@@ -4,6 +4,9 @@ package com.example.demo.dao.impl;
 import com.example.demo.dao.TodoDao;
 import com.example.demo.entity.Todo;
 import com.example.demo.repository.TodoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,6 +29,19 @@ public class TodoDaoImpl implements TodoDao {
     @Override
     public List<Todo> findAllByUserId(Long userId) {
         return todoRepository.findAllByUserId(userId);
+    }
+
+    @Override
+    public Page<Todo> findAll(
+            Specification<Todo> querySpecification,
+            Specification<Todo> countSpecification,
+            Pageable pageable
+    ) {
+        return todoRepository.findAll(
+                querySpecification,
+                countSpecification,
+                pageable
+        );
     }
 
     @Override

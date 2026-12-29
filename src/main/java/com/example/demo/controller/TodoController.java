@@ -1,6 +1,7 @@
 
 package com.example.demo.controller;
 
+import com.example.demo.dto.common.PageResponse;
 import com.example.demo.dto.todo.CreateTodoRequest;
 import com.example.demo.dto.todo.TodoResponse;
 import com.example.demo.dto.todo.UpdateTodoRequest;
@@ -28,6 +29,27 @@ public class TodoController {
     @GetMapping
     public List<TodoResponse> getAllTodos() {
         return todoService.getAllTodos();
+    }
+
+    @GetMapping("/search")
+    public PageResponse<TodoResponse> searchTodos(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String priority,
+            @RequestParam(defaultValue = "all") String status,
+            @RequestParam(defaultValue = "dueDate") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return todoService.searchTodos(
+                page,
+                size,
+                search,
+                priority,
+                status,
+                sortBy,
+                direction
+        );
     }
 
     @GetMapping("/{id}")
